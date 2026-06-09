@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block title %}Person Records – Face Attendance{% endblock %}
+
+{% block content %}
+
+<div class="row gx-4 gy-4">
+
+  <!-- ROW 1: FILTER CARD (FULL WIDTH OF MAIN CONTENT) -->
+  <div class="col-lg-12">
+    <div class="card card-elevated filters-card">
+      <div class="card-body py-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div>
+            <h2 class="page-heading mb-1">Person Records</h2>
+            <p class="text-muted small mb-0">
+              Captured persons data are shown here
+            </p>
+          </div>
+        </div>
+
+        <!-- FILTERS -->
+        <form method="get" id="filters-form" class="filters-row mb-3">
+          <!-- LEFT SIDE: dates + name + selects -->
+          <div class="filters-left">
+
+            <!-- Date range -->
+            <div class="filter-dates">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">From</span>
+                <input type="date" class="form-control" name="from" value="{{ date_from or '' }}" max="{{ today_ymd }}">
+              </div>
+
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">To</span>
+                <input type="date" class="form-control" name="to" value="{{ date_to or '' }}" max="{{ today_ymd }}">
+              </div>
+            </div>
+
+            <!-- Name -->
+            <div class="filter-name">
+              <input type="text" name="name" class="form-control form-control-sm" placeholder="Filter by name"
+                value="{{ filter_name or '' }}">
+            </div>
+
+            <!-- Event -->
+            <div class="filter-select">
+              <select name="event" class="form-select form-select-sm">
+                <option value="" {% if not filter_event %}selected{% endif %}>
+                  All events
+                </option>
+                <option value="IN" {% if filter_event=='IN' %}selected{% endif %}>
+                  IN only
+                </option>
+                <option value="OUT" {% if filter_event=='OUT' %}selected{% endif %}>
+                  OUT only
+                </option>
+
+              </select>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+
+              <div class="filter-select">
+                <select name="type" class="form-select form-select-sm">
+                  <option value="" {% if not filter_type %}selected{% endif %}>
+                    All Records
+                  </option>
+
+                  <option value="attendance" {% if filter_type=='attendance' %}selected{% endif %}>
+                    Attendance Record
+                  </option>
+
+                  <option value="break" {% if filter_type=='break' %}selected{% endif %}>
+                    Break Record
+                  </option>
+
+                  <option value="lunch" {% if filter_type=='lunch' %}selected{% endif %}>
+                    Lunch Record
+                  </option>
+                </select>
+              </div>
+
+              <div class="filter-select">
+                <select name="break_type" class="form-select form-select-sm">
+                  <option value="" {% if not filter_break_type %}selected{% endif %}>
+                    All Break Types
+                  </option>
+
+                  <option value="M_BREAK_OUT" {% if filter_break_type=='M_BREAK_OUT' %}selected{% endif %}>
+                    Morning Break Out
+                  </option>
+
+                  <option value="M_BREAK_IN" {% if filter_break_type=='M_BREAK_IN' %}selected{% endif %}>
+                    Morning Break In
+                  </option>
+
+                  <option value="LUNCH_OUT" {% if filter_break_type=='LUNCH_OUT' %}selected{% endif %}>
+                    Lunch Out
+                  </option>
+
+                  <option value="LUNCH_IN" {% if filter_break_type=='LUNCH_IN' %}selected{% endif %}>
+                    Lunch In
+                  </option>
+
+                  <option value="E_BREAK_OUT" {% if filter_break_type=='E_BREAK_OUT' %}selected{% endif %}>
+                    Evening Break Out
+                  </option>
+
+                  <option value="E_BREAK_IN" {% if filter_break_type=='E_BREAK_IN' %}selected{% endif %}>
+                    Evening Break In
+                  </option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Emotion (optional) -->
+            {% if emo_enable %}
+            <div class="filter-select">
+              <select name="emotion" class="form-select form-select-sm">
+                <option value="" {% if not filter_emotion %}selected{% endif %}>
+                  All emotions
+                </option>
+                <option value="Neutral" {% if filter_emotion=='Neutral' %}selected{% endif %}>
+                  Neutral
+                </option>
+                <option value="Happy" {% if filter_emotion=='Happy' %}selected{% endif %}>
+                  Happy
+                </option>
+                <option value="Sad" {% if filter_emotion=='Sad' %}selected{% endif %}>
+                  Sad
+                </option>
+                <option value="Surprise" {% if filter_emotion=='Surprise' %}selected{% endif %}>
+                  Surprise
+                </option>
+                <option value="Angry" {% if filter_emotion=='Angry' %}selected{% endif %}>
+                  Angry
+                </option>
+                <option value="Disgust" {% if filter_emotion=='Disgust' %}selected{% endif %}>
+                  Disgust
+                </option>
+                <option value="Fear" {% if filter_emotion=='Fear' %}selected{% endif %}>
+                  Fear
+                </option>
+              </select>
+            </div>
+            {% endif %}
+
+          </div>
+
+          <!-- RIGHT SIDE: Reset -->
+          <div class="filters-right">
+            <a href="{{ url_for('index') }}"
+              class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+              <span class="material-icon-rot">⟳</span><span>Reset</span>
+            </a>
+            <a href="{{ url_for('download_pdf', date=date_from or today_ymd) }}" class="btn btn-primary btn-sm">
+              Download Reports
+            </a>
+          </div>
+        </form>
+
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: TABLE (LEFT) + STATS CARDS (RIGHT) -->
+  <div class="col-lg-9 main-list-col">
+    <div class="card card-elevated">
+      <div class="card-body pt-3 pb-1">
+
+        <div class="table-responsive index-table-wrapper">
+          <table class="table align-middle table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width:60px;">Image</th>
+                <th>Person Name</th>
+                <th>Date / Time</th>
+                <th>Camera</th>
+                {% if emo_enable %}
+                <th>Emotion</th>
+                {% endif %}
+                <th class="text-end">Similarity</th>
+                <th class="text-center" style="width:60px;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if records %}
+              {% for r in records %}
+              <tr class="clickable-row" data-href="{{ url_for('person_detail', person_uuid=r['person_uuid']) }}"
+                data-name="{{ r['person_name']|lower }}">
+
+                <!-- Image -->
+                <td class="text-center">
+                  {% if r.get('crop_id') %}
+                  <img src="{{ url_for('facecrop', crop_id=r['crop_id']) }}" class="rounded-circle avatar-sm"
+                    alt="face">
+                  {% else %}
+                  <img src="{{ r['image_url'] }}" class="rounded-circle avatar-sm" alt="face">
+                  {% endif %}
+                </td>
+
+                <!-- Name -->
+                <td class="fw-medium">{{ r['person_name'] }}</td>
+
+                <!-- Timestamp -->
+                <td class="text-muted small">{{ r['timestamp'] }}</td>
+
+                <!-- Camera -->
+                <td class="text-muted small">{{ r['camera'] }}</td>
+
+                <!-- Emotion -->
+                {% if emo_enable %}
+                <td>
+                  {% if r['emotion'] %}
+                  <span class="badge emotion-pill">{{ r['emotion'] }}</span>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+                {% endif %}
+
+                <!-- Similarity -->
+                <td class="text-end small">
+                  {{ "%.2f"|format(r['similarity'] * 100) }}%
+                </td>
+
+                <!-- Action -->
+                <td class="text-center">
+                  <button type="button" class="btn btn-icon btn-light btn-sm" title="View details">
+                    👤
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="{{ 6 + (1 if emo_enable else 0) }}" class="text-center py-4 text-muted">
+                  No records for the selected date range.
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS COLUMN -->
+  <div class="col-lg-3 stats-col">
+    <div class="card card-elevated mb-3">
+      <div class="card-body">
+        <div class="text-muted small mb-1">Total Entries</div>
+        <div class="fs-1 fw-bold">{{ total_entries }}</div>
+        <div class="text-muted small">IN/OUT events in this range</div>
+      </div>
+    </div>
+
+    <div class="card card-elevated">
+      <div class="card-body">
+        <div class="text-muted small mb-1">Registered Faces</div>
+        <div class="fs-1 fw-bold">{{ registered_faces }}</div>
+        <div class="text-muted small">Unique people in gallery</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("filters-form");
+    const rows = Array.from(document.querySelectorAll(".clickable-row"));
+
+    // Row clicks
+    rows.forEach(function (row) {
+      row.addEventListener("click", function () {
+        const href = this.dataset.href;
+        if (href) window.location.href = href;
+      });
+    });
+
+    // Live name filter
+    const nameInput = form.querySelector('input[name="name"]');
+    if (nameInput) {
+      nameInput.addEventListener("input", function () {
+        const q = (nameInput.value || "").toLowerCase().trim();
+        rows.forEach(function (row) {
+          const rowName = (row.dataset.name || "").toLowerCase();
+          row.style.display = (!q || rowName.includes(q)) ? "" : "none";
+        });
+      });
+    }
+
+    function submitNow() { form.submit(); }
+
+    ["from", "to", "event", "emotion", "type", "break_type"].forEach(function (field) {
+      const el = form.querySelector(`[name="${field}"]`);
+      if (el) el.addEventListener("change", submitNow);
+    });
+  });
+</script>
+<!-- <script>
+  let voices = [];
+
+  speechSynthesis.onvoiceschanged = () => {
+    voices = speechSynthesis.getVoices();
+    console.log("Voices Loaded:", voices.length);
+  };
+
+  document.addEventListener(
+    "click",
+    () => {
+      speechSynthesis.speak(
+        new SpeechSynthesisUtterance("")
+      );
+      console.log("Speech unlocked");
+    },
+    { once: true }
+  );
+</script>
+<script>
+  let lastTs = "";
+
+  setInterval(async () => {
+
+    try {
+
+      const res = await fetch("/api/voice");
+      const data = await res.json();
+
+      if (!data.timestamp) return;
+
+      if (data.timestamp === lastTs) return;
+
+      lastTs = data.timestamp;
+
+      let msg = "";
+
+      if (data.event === "IN") {
+        msg = "Welcome. You are checked in successfully";
+      }
+      else if (data.event === "OUT") {
+        msg = "Thank you. You are checked out successfully";
+      }
+
+      if (msg) {
+
+        console.log("PLAYING:", msg);
+
+        const utterance = new SpeechSynthesisUtterance(msg);
+
+        utterance.volume = 1;
+        utterance.rate = 1;
+        utterance.pitch = 1;
+
+        utterance.onstart = () => {
+          console.log("VOICE STARTED");
+        };
+
+        utterance.onend = () => {
+          console.log("VOICE ENDED");
+        };
+
+        utterance.onerror = (e) => {
+          console.log("VOICE ERROR:", e);
+        };
+
+        if (voices.length > 0) {
+          utterance.voice = voices[0];
+        }
+
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+      }
+
+    } catch (e) {
+      console.log(e);
+    }
+
+  }, 1000);
+</script> -->
+
+{% endblock %}

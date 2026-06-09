@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% block title %}{{ name or "Unknown person" }} – {{ current_date }}{% endblock %}
+
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('index', from=date_from, to=date_to) }}" class="back-link">
+    <i class="bi bi-arrow-left-short back-link-icon"></i>
+    <span>Back to dashboard</span>
+  </a>
+</div>
+
+<div class="row gx-4 gy-4 person-detail-layout">
+
+  <!-- LEFT COLUMN: profile + summary -->
+  <div class="col-lg-3">
+    <!-- Profile card -->
+    <div class="card card-elevated mb-3 text-center">
+      <div class="card-body">
+        <div class="mb-3">
+          {% if gallery_rel %}
+          <img src="{{ url_for('gallery_file', f=gallery_rel) }}" alt="{{ name }}"
+            class="rounded-circle avatar-xl object-cover">
+          {% else %}
+          <div class="avatar-xl avatar-placeholder">
+            {{ name[:1]|upper if name else '?' }}
+          </div>
+          {% endif %}
+        </div>
+        <h4 class="fw-bold mb-1">{{ name or "Unknown person" }}</h4>
+        <div class="text-muted small mb-1">
+          UUID: {{ person_uuid }}
+        </div>
+        <div class="text-muted extra-small">Employee details</div>
+      </div>
+    </div>
+
+    <!-- Summary card -->
+    <div class="card card-elevated">
+      <div class="card-body">
+        <div class="fw-bold mb-3">Summary</div>
+
+        <div class="text-muted small mb-1">Total events selected:</div>
+        <div class="fw-bold mb-3">{{ entries|length }}</div>
+
+        {% if entries %}
+        {# entries are DESC: entries[0] = latest, entries[-1] = earliest #}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">First seen</div>
+          <div class="fw-bold">
+            {{ entries[-1].time_only or entries[-1].wall_clock_time }}
+          </div>
+          <div class="text-muted extra-small">
+            ({{ entries[-1].event }}
+            {% if emo_enable and entries[-1].emotion %}
+            · {{ entries[-1].emotion }}
+            {% endif %})
+          </div>
+        </div>
+
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Last seen</div>
+          <div class="fw-bold">
+            {{ entries[0].time_only or entries[0].wall_clock_time }}
+          </div>
+          <div class="text-muted extra-small">
+            ({{ entries[0].event }}
+            {% if emo_enable and entries[0].emotion %}
+            · {{ entries[0].emotion }}
+            {% endif %})
+          </div>
+        </div>
+        {% else %}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Date selected</div>
+          <div class="fw-bold">{{ date_from or current_date }}</div>
+          <div class="text-danger extra-small fw-semibold mt-1">
+            No data for this date.
+          </div>
+        </div>
+        {% endif %}
+
+        {% if day_total_hhmmss %}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Time in office</div>
+          <div class="fw-bold text-primary">{{ day_total_hhmmss }}</div>
+          <div class="extra-small text-muted">
+            ({{ "%.0f"|format(day_total_seconds) }} seconds)
+          </div>
+        </div>
+        {% endif %}
+
+        {% if morning_break %}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Morning Break</div>
+          <div class="fw-bold text-warning">
+            {{ morning_break }}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if lunch_break %}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Lunch Break</div>
+          <div class="fw-bold text-success">
+            {{ lunch_break }}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if evening_break %}
+        <div class="summary-row mb-3">
+          <div class="text-muted small">Evening Break</div>
+          <div class="fw-bold text-danger">
+            {{ evening_break }}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Visit list -->
+        <div class="mt-3">
+          <div class="text-muted small mb-2">All events (latest first)</div>
+          <div class="visit-list">
+            {% for e in entries %}
+            <div class="visit-item {{ 'visit-in' if e.event == 'IN' else 'visit-out' }}">
+              <div class="visit-time">{{ e.time_only or e.wall_clock_time }}</div>
+              <div class="visit-event">{{ e.event }}</div>
+              <div class="visit-emotion">
+                {% if emo_enable and e.emotion %}
+                {{ e.emotion }}
+                {% else %}
+                —
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: chart, snapshot, table -->
+  <div class="col-lg-9">
+
+    <!-- Chart -->
+    <div class="card card-elevated mb-3">
+      <div class="card-body">
+        <h5 class="mb-1">Entries in this day</h5>
+        <div class="chart-subtitle mb-3">
+          Each bar is one event —
+          <span class="badge bg-info-subtle text-info-emphasis border-0 me-1">blue = IN</span>
+          <span class="badge bg-pink-soft text-pink-strong border-0">pink = OUT</span>
+        </div>
+        <div class="chart-inner">
+          <canvas id="entriesChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event snapshot -->
+    <div class="card card-elevated mb-3">
+      <div class="card-body">
+        <h5 class="mb-2">Event snapshot</h5>
+
+        <div id="snapshot-meta" class="text-muted small mb-2">
+          {% if default_meta_text %}
+          {{ default_meta_text }}
+          {% else %}
+          Click any row in the events table to view its snapshot here.
+          {% endif %}
+        </div>
+
+        <div class="snapshot-frame">
+          <img id="snapshot-img" class="snapshot-img" {% if default_snapshot_src %} src="{{ default_snapshot_src }}" {%
+            else %} style="display:none;" {% endif %}>
+
+          <div id="snapshot-placeholder" class="snapshot-placeholder" {% if default_snapshot_src %}
+            style="display:none;" {% endif %}>
+            No snapshot selected
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Events table -->
+    <div class="card card-elevated">
+      <div class="card-body">
+        <h5 class="mb-3">All IN / OUT events</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle events-table mb-0">
+            <thead class="table-light">
+              <!-- <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Event</th>
+                {% if emo_enable %}
+                  <th>Emotion</th>
+                {% endif %}
+                <th>Camera</th>
+                <th>Confidence</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+              </tr> -->
+
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Event</th>
+                {% if emo_enable %}
+                <th>Emotion</th>
+                {% endif %}
+                <th>Camera</th>
+                <th>Confidence</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in entries %}
+              <tr class="event-row" data-time="{{ e.time_only or e.wall_clock_time }}" data-event="{{ e.event }}"
+                data-camera="{{ e.camera_id }}" data-emotion="{{ e.emotion or '' }}"
+                data-snapshot-id="{{ e.snapshot_id_str }}" data-crop-id="{{ e.crop_id_str }}">
+                <td>{{ loop.index }}</td>
+                <td>{{ e.time_only or e.wall_clock_time }}</td>
+                <td>
+                  {% if e.event == 'IN' %}
+                  <span class="badge rounded-pill bg-info-subtle text-info-emphasis">
+                    IN
+                  </span>
+
+                  {% elif 'BREAK' in e.event %}
+                  <span class="badge rounded-pill bg-warning text-dark">
+                    {{ e.event }}
+                  </span>
+
+                  {% elif 'LUNCH' in e.event %}
+                  <span class="badge rounded-pill bg-success">
+                    {{ e.event }}
+                  </span>
+
+                  {% else %}
+                  <span class="badge rounded-pill bg-pink-soft text-pink-strong">
+                    OUT
+                  </span>
+                  {% endif %}
+                </td>
+
+                {% if emo_enable %}
+                <td>
+                  {% if e.emotion %}
+                  <span class="badge emotion-pill">{{ e.emotion }}</span>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+                {% endif %}
+
+                <!-- <td class="text-muted small">{{ e.camera_id }}</td> -->
+                <td class="text-muted small">{{ e.camera_id or e.event }}</td>
+
+                <td class="small">
+                  {% if e.confidence is defined %}
+                  {{ "%.2f"|format(e.confidence|float) }}
+                  {% else %}
+                  {{ "%.2f"|format(e.get("confidence", 0)|float) }}
+                  {% endif %}
+                </td>
+                <td class="small">{{ e.latitude }}</td>
+                <td class="small">{{ e.longitude }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+
+{% if chart_events %}
+<script id="chart-events" type="application/json">
+    {{ chart_events | default([]) | tojson }}
+  </script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const EMO_ENABLED = "{{ emo_enable | lower }}" === "true";
+
+  // ----- Build chart -----
+  let rawEntries = [];
+  try {
+    const el = document.getElementById("chart-events");
+    rawEntries = el && el.textContent ? JSON.parse(el.textContent) : [];
+  } catch (err) {
+    console.error("Failed to parse chart_events JSON:", err);
+    rawEntries = [];
+  }
+
+  const labels = rawEntries.map(e => {
+    if (!e || !e.time) return "";
+    const parts = e.time.split("T");
+    return parts.length === 2 ? parts[1] : e.time;
+  });
+
+  const values = rawEntries.map(() => 1);
+  const colors = rawEntries.map(e =>
+    (e && e.event === "IN") ? "#4CC9F0" : "#FF99C8"
+  );
+
+  const canvas = document.getElementById("entriesChart");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          backgroundColor: colors,
+          borderColor: colors,
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { autoSkip: true, maxTicksLimit: 12 }
+          },
+          y: {
+            display: false,
+            grid: { display: false },
+            min: 0,
+            max: 1.2
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const idx = ctx.dataIndex;
+                const ev = rawEntries[idx]?.event || "";
+                const t = labels[idx] || rawEntries[idx]?.time || "";
+                const em = rawEntries[idx]?.emotion || "";
+                if (EMO_ENABLED && em) return `${ev} at ${t} · ${em}`;
+                return `${ev} at ${t}`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endif %}
+
+<script>
+  // this runs ALWAYS, even if there is no chart
+  document.addEventListener("DOMContentLoaded", function () {
+    const rows = document.querySelectorAll(".events-table tbody tr.event-row");
+    const metaEl = document.getElementById("snapshot-meta");
+    const imgEl = document.getElementById("snapshot-img");
+    const placeholderEl = document.getElementById("snapshot-placeholder");
+
+    rows.forEach(function (row) {
+      row.addEventListener("click", function () {
+        const time = row.dataset.time || "";
+        const event = row.dataset.event || "";
+        const camera = row.dataset.camera || "";
+        const emotion = row.dataset.emotion || "";
+        const snapshotId = row.dataset.snapshotId;
+        const cropId = row.dataset.cropId;
+
+        const parts = [];
+        if (time) parts.push(time);
+        if (event) parts.push(event);
+        if (camera) parts.push("camera " + camera);
+        if ("{{ emo_enable | lower }}" === "true" && emotion) {
+          parts.push("emotion " + emotion);
+        }
+
+        if (metaEl) {
+          metaEl.textContent = parts.join(" · ") || "No metadata for this event";
+        }
+
+        let newSrc = "";
+        if (snapshotId) {
+          newSrc = "/snapshot_db/" + snapshotId;
+        } else if (cropId) {
+          newSrc = "/facecrop/" + cropId;
+        }
+
+        if (newSrc) {
+          if (imgEl) {
+            imgEl.src = newSrc;
+            imgEl.style.display = "";
+          }
+          if (placeholderEl) {
+            placeholderEl.style.display = "none";
+          }
+        } else {
+          if (imgEl) {
+            imgEl.style.display = "none";
+          }
+          if (placeholderEl) {
+            placeholderEl.textContent = "No snapshot for this event";
+            placeholderEl.style.display = "";
+          }
+        }
+      });
+    });
+  });
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,145 @@
+# services:
+#   mongo:
+#     image: mongo:7
+#     container_name: mongo_face_attendance
+#     restart: unless-stopped
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongo_data:/data/db
+#     environment:
+#       TZ: Asia/Kolkata
+
+#   web:
+#     build: .
+#     container_name: face_attendance_web
+#     restart: unless-stopped
+#     depends_on:
+#       - mongo
+#     env_file:
+#       - .env
+#     environment:
+#       # timezone
+#       TZ: Asia/Kolkata
+
+#       # override for inside container
+#       MONGO_URI: mongodb://mongo:27017
+#       MONGO_DB_NAME: attendance_emotion_cnn
+#       FLASK_ENV: production
+
+#     ports:
+#       - "8090:8090"
+
+#     volumes:
+#       - ./logs:/app/logs
+#       - ./gallery:/app/gallery
+#       - ./motion_snapshots:/app/motion_snapshots
+#       - ./camera_in:/app/camera_in
+#       - ./camera_out:/app/camera_out
+#       - ./templates:/app/templates
+#       - ./static:/app/static
+
+#     command: >
+#       sh -c "gunicorn -b 0.0.0.0:8090 app:app --workers 3 --timeout 120"
+
+#   worker:
+#     build: .
+#     container_name: face_attendance_worker
+#     restart: unless-stopped
+#     depends_on:
+#       - mongo
+#     env_file:
+#       - .env
+#     environment:
+#       TZ: Asia/Kolkata
+
+#       MONGO_URI: mongodb://mongo:27017
+#       MONGO_DB_NAME: attendance_emotion_cnn
+
+#       # 🎥 Inside-container paths for your MP4s
+#       SRC_IN: rtsp://admin:Greenbotz@1211@172.16.1.103/cam/realmonitor?channel=1&subtype=0
+#       SRC_OUT: rtsp://admin:Greenbotz@1211@172.16.1.51/cam/realmonitor?channel=1&subtype=0
+
+#     volumes:
+#       - ./logs:/app/logs
+#       - ./gallery:/app/gallery
+#       - ./motion_snapshots:/app/motion_snapshots
+#       - ./camera_in:/app/camera_in
+#       - ./camera_out:/app/camera_out
+
+#     # If you later use physical cameras instead of MP4,
+#     # you can uncomment and map host /dev/video devices:
+#     # devices:
+#     #   - "/dev/video0:/dev/video0"
+#     #   - "/dev/video1:/dev/video1"
+
+#     command: >
+#       sh -c "python attendance_scrfd_emotion.py"
+
+# volumes:
+#   mongo_data:
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo_face_attendance
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      TZ: Asia/Kolkata
+
+  web:
+    build: .
+    container_name: face_attendance_web
+    restart: always
+    depends_on:
+      - mongo
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: attendance_emotion_cnn
+      FLASK_ENV: production
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./logs:/app/logs
+      - ./gallery:/app/gallery
+      - ./motion_snapshots:/app/motion_snapshots
+      - ./camera_in:/app/camera_in
+      - ./camera_out:/app/camera_out
+      - ./templates:/app/templates
+      - ./static:/app/static
+    command: >
+      sh -c "gunicorn app:app --bind 0.0.0.0:8090 --workers 3 --timeout 300 --graceful-timeout 120 --worker-connections 1000"
+
+  worker:
+    build: .
+    container_name: face_attendance_worker
+    restart: always
+    depends_on:
+      - mongo
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: attendance_emotion_cnn
+      SRC_IN: rtsp://admin:Greenbotz@1211@172.16.1.245/cam/realmonitor?channel=1&subtype=0
+      SRC_OUT: rtsp://admin:Greenbotz@1211@172.16.1.246/cam/realmonitor?channel=1&subtype=0
+    volumes:
+      - ./attendance_scrfd_arcface.py:/app/attendance_scrfd_arcface.py
+      - ./logs:/app/logs
+      - ./gallery:/app/gallery
+      - ./motion_snapshots:/motion_snapshots
+      - ./camera_in:/app/camera_in
+      - ./camera_out:/app/camera_out
+    command: >
+      sh -c "python attendance_scrfd_arcface.py"
+
+volumes:
+  mongo_data:

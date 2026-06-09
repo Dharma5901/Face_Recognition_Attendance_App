@@ -1,0 +1,377 @@
+/* ==== base layout ==== */
+.app-body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f4f6fb;
+  color: #111827;
+}
+
+/* Topbar */
+.topbar {
+  background: #ffffff;
+  padding: 0.6rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.topbar-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #fff;
+  font-size: 18px;
+}
+
+.topbar-title {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.topbar-subtitle {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: -2px;
+}
+
+.topbar-date-wrapper {
+  font-size: 13px;
+}
+
+.topbar-date-label {
+  color: #4b5563;
+}
+
+.topbar-date-input {
+  min-width: 150px;
+}
+
+/* Main container */
+.app-main {
+  max-width: 1400px;
+}
+
+/* Utilities */
+.min-w-160 { min-width: 160px; }
+.min-w-180 { min-width: 180px; }
+
+/* Cards */
+.card-elevated {
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.06);
+  background-color: #ffffff;
+}
+
+/* Page heading */
+.page-heading {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Avatars – slightly larger */
+.avatar-sm {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+}
+
+.avatar-xl {
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+/* FILTER CARD */
+.filters-card {
+  border-radius: 22px;
+}
+
+/* Filters row (inside card) */
+.filters-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+/* Left side: all inputs */
+.filters-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* wrap both date inputs nicely */
+/* Date range group */
+.filter-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.filter-dates .input-group {
+  width: auto;          /* don't stretch full width */
+  min-width: 180px;
+}
+/* Label pills before date inputs */
+.input-group-text {
+  background: #f3f4ff;
+  border-color: #e5e7eb;
+  font-size: 12px;
+}
+
+/* Calendar icon inside date inputs */
+.date-input-group .position-relative {
+  min-width: 160px;
+}
+
+.date-input-group .date-input {
+  padding-right: 2rem;
+}
+
+.date-input-group .calendar-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* Narrower search box, like the React UI */
+.min-w-180 {
+  min-width: 160px;
+  max-width: 220px;
+}
+
+/* Index table */
+.index-table-wrapper table {
+  font-size: 13px;
+}
+
+.index-table-wrapper tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.05s ease;
+}
+
+.index-table-wrapper tbody tr:hover {
+  background-color: #f9fafb;
+  transform: translateY(-1px);
+}
+
+/* Icon button */
+.btn-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Emotion pill */
+.emotion-pill {
+  background: #f3f4ff;
+  color: #4f46e5;
+  border-radius: 999px;
+  font-size: 11px;
+  padding-inline: 10px;
+  padding-block: 3px;
+}
+
+/* Person detail shared bits (if you reuse) */
+.person-detail-layout .card-elevated {
+  margin-bottom: 1rem;
+}
+
+.summary-row .extra-small {
+  font-size: 11px;
+}
+
+/* Visit list */
+.visit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.visit-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.visit-in {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.visit-out {
+  background: #ffe4f0;
+  color: #be185d;
+}
+
+.visit-time {
+  font-weight: 600;
+}
+
+.visit-event {
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.visit-emotion {
+  margin-left: auto;
+  color: #6b7280;
+}
+
+/* Snapshot */
+.snapshot-meta {
+  font-size: 13px;
+  color: #7b819b;
+  margin-bottom: 8px;
+}
+
+/* New wrapper to center the snapshot */
+/* outer frame for the snapshot */
+.snapshot-frame {
+  width: 100%;
+  max-height: 520px;          /* limit card height */
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px dashed #d1d5db;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* actual image – keep aspect ratio, but don't be gigantic */
+.snapshot-img {
+  max-width: 80%;             /* smaller than full card */
+  max-height: 480px;          /* keep it under control vertically */
+  height: auto;
+  width: auto;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* placeholder centered in the same frame */
+.snapshot-placeholder {
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* Events table */
+.events-table {
+  font-size: 13px;
+}
+
+/* Pink accents */
+.bg-pink-soft {
+  background-color: #ffe4f5 !important;
+}
+
+.text-pink-strong {
+  color: #be185d !important;
+}
+
+/* Back link */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #4b5563;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+  text-decoration: none;
+  margin-bottom: 14px;
+}
+
+.back-link-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.back-link:hover {
+  background: #eef2ff;
+  color: #1d4ed8;
+  text-decoration: none;
+  transform: translateX(-1px);
+}
+
+/* Small helper */
+.extra-small {
+  font-size: 11px;
+}
+
+/* Layout: make table area wider, stats narrower on big screens */
+@media (min-width: 1200px) {
+  .main-list-col {
+    flex: 0 0 78%;
+    max-width: 78%;
+  }
+  .stats-col {
+    flex: 0 0 22%;
+    max-width: 22%;
+  }
+}
+
+/* "Filter by name" */
+.filter-name {
+  flex: 0 0 220px;      /* width similar to React UI */
+}
+
+.filter-name input {
+  width: 100%;
+}
+
+/* Event / emotion selects */
+.filter-select {
+  flex: 0 0 150px;
+}
+
+/* Right side: reset button */
+.filters-right {
+  flex: 0 0 auto;
+}
+
+/* On smaller screens, allow wrapping again */
+@media (max-width: 992px) {
+  .filters-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .filters-left {
+    flex-wrap: wrap;
+  }
+}

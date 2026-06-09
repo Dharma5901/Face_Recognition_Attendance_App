@@ -1,0 +1,33 @@
+conda create -n myenv13 python=3.11
+
+conda activate myenv13
+
+pip install insightface onnxruntime hsemotion-onnx python-dotenv psutil numpy \
+    opencv-contrib-python bson pandas xlsxwriter pymongo flask
+pip install --force-reinstall "pymongo>=4.10"
+pip install tensorflow-cpu
+
+
+Run both the below commands in 2 different terminal:
+1. python attendance_scrfd_emotion.py
+2. python app.py
+
+
+
+in env file only change MONGO_URI if port number is different.
+---------------------------------------------------------------------------------------
+In docker-compose.yml and env file also change the 
+SRC_IN: 
+SRC_OUT: 
+
+
+Commanda for running docker:
+
+- 
+
+- docker compose up -d
+
+URL:
+
+-http://localhost:8090
+

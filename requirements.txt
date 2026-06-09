@@ -1,0 +1,278 @@
+# absl-py
+# albucore
+# albumentations
+# annotated-types
+# astunparse
+# blinker
+# certifi
+# charset-normalizer
+# click
+# coloredlogs
+# contourpy
+# cycler
+# Cython
+# dnspython
+# easydict
+# Flask
+# flatbuffers
+# fonttools
+# gast
+# google-pasta
+# grpcio
+# h5py
+# hsemotion-onnx
+# humanfriendly
+# idna
+# ImageIO
+# insightface
+# itsdangerous
+# Jinja2
+# joblib
+# keras
+# kiwisolver
+# lazy_loader
+# libclang
+# Markdown
+# markdown-it-py
+# MarkupSafe
+# matplotlib
+# mdurl
+# ml_dtypes
+# mpmath
+# namex
+# networkx
+# numpy
+# onnx
+# onnxruntime
+# opencv-contrib-python
+# opencv-python
+# opencv-python-headless
+# opt_einsum
+# optree
+# packaging
+# pandas
+# pillow
+# prettytable
+# protobuf
+# psutil
+# pydantic
+# pydantic_core
+# Pygments
+# pymongo
+# pyparsing
+# python-dateutil
+# python-dotenv
+# pytz
+# PyYAML
+# requests
+# rich
+# scikit-image
+# scikit-learn
+# scipy
+# simsimd
+# six
+# stringzilla
+# sympy
+# tensorboard
+# tensorboard-data-server
+# tensorflow_cpu
+# termcolor
+# threadpoolctl
+# tifffile
+# tqdm
+# typing-inspection
+# typing_extensions
+# tzdata
+# urllib3
+# wcwidth
+# Werkzeug
+# wrapt
+# xlsxwriter
+# gunicorn
+# 
+# absl-py
+# albucore
+# albumentations
+# annotated-types
+# astunparse
+# blinker
+# certifi
+# charset-normalizer
+# click
+# coloredlogs
+# contourpy
+# cycler
+# Cython
+# dnspython
+# easydict
+# Flask
+# flatbuffers
+# fonttools
+# gast
+# google-pasta
+# grpcio
+# h5py
+# hsemotion-onnx
+# humanfriendly
+# idna
+# ImageIO
+# insightface
+# itsdangerous
+# Jinja2
+# joblib
+# keras
+# kiwisolver
+# lazy_loader
+# libclang
+# Markdown
+# markdown-it-py
+# MarkupSafe
+# matplotlib
+# mdurl
+# ml_dtypes
+# mpmath
+# namex
+# networkx
+# numpy
+# onnx
+# onnxruntime
+# opencv-python-headless
+# opt_einsum
+# optree
+# packaging
+# pandas
+# pillow
+# prettytable
+# protobuf
+# psutil
+# pydantic
+# pydantic_core
+# Pygments
+# pymongo
+# pyparsing
+# python-dateutil
+# python-dotenv
+# pytz
+# PyYAML
+# requests
+# rich
+# scikit-image
+# scikit-learn
+# scipy
+# simsimd
+# six
+# stringzilla
+# sympy
+# tensorboard
+# tensorboard-data-server
+# tensorflow-cpu
+# termcolor
+# threadpoolctl
+# tifffile
+# tqdm
+# typing-inspection
+# typing_extensions
+# tzdata
+# urllib3
+# wcwidth
+# Werkzeug
+# wrapt
+# xlsxwriter
+# gunicorn
+
+# 
+
+
+absl-py
+albucore
+albumentations
+annotated-types
+astunparse
+blinker
+certifi
+charset-normalizer
+click
+coloredlogs
+contourpy
+cycler
+Cython
+dnspython
+easydict
+Flask
+flatbuffers
+fonttools
+gast
+google-pasta
+grpcio
+h5py
+hsemotion-onnx
+humanfriendly
+idna
+ImageIO
+insightface
+itsdangerous
+Jinja2
+joblib
+keras
+kiwisolver
+lazy_loader
+libclang
+Markdown
+markdown-it-py
+MarkupSafe
+matplotlib
+mdurl
+ml_dtypes
+mpmath
+namex
+networkx
+numpy
+onnx
+onnxruntime
+opencv-python-headless
+opt_einsum
+optree
+packaging
+pandas
+pillow
+prettytable
+protobuf
+psutil
+pydantic
+pydantic_core
+Pygments
+pymongo
+pyparsing
+python-dateutil
+python-dotenv
+pytz
+PyYAML
+requests
+rich
+scikit-image
+scikit-learn
+scipy
+simsimd
+six
+stringzilla
+sympy
+tensorboard
+tensorboard-data-server
+tensorflow-cpu
+termcolor
+threadpoolctl
+tifffile
+tqdm
+typing-inspection
+typing_extensions
+tzdata
+urllib3
+wcwidth
+Werkzeug
+wrapt
+xlsxwriter
+gunicorn
+reportlab
+
+
+
